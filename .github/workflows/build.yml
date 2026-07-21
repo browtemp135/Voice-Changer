@@ -1,0 +1,37 @@
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 33
+          components: |
+            platform-tools
+            platforms;android-33
+            build-tools;33.0.2
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-home-${{ runner.os }}-${{ hashFiles('**/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-home-${{ runner.os }}-
+
+      # Use the Gradle wrapper (project-provided)
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --stacktrace --no-daemon --info
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ABox-VoiceChanger-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
